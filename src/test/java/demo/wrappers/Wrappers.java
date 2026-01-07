@@ -1,8 +1,10 @@
 package demo.wrappers;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
@@ -16,4 +18,199 @@ public class Wrappers {
     /*
      * Write your selenium wrappers here
      */
+
+    public ChromeDriver driver;
+    public WebDriverWait wait;
+    
+    // WRAPPER 1: Open the form
+
+    public void openForm() throws InterruptedException {
+        String url = "https://docs.google.com/forms/d/e/1FAIpQLSep9LTMntH5YqIXa5nkiPKSs283kdwitBBhXWyZdAS-e4CxBQ/viewform";
+        driver.get(url);
+        System.out.println("Form opened successfully!");
+        Thread.sleep(3000); // Wait 3 seconds for page to load
+    }
+
+    // WRAPPER 2: Fill first text field
+    public void fillFirstTextField(String text) throws InterruptedException {
+        try {
+            wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            List<WebElement> textInputs = driver.findElements(By.tagName("input"));
+            for (WebElement input : textInputs) {
+                if (input.getAttribute("type").equals("text")) {
+                    wait.until(ExpectedConditions.visibilityOf(input));
+                    input.sendKeys(text);
+                    System.out.println("Filled first text box with: " + text);
+                    Thread.sleep(500);
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Error filling first text field: " + e.getMessage());
+        }
+    }
+
+    // WRAPPER 3: Fill reason text field
+    public void fillReasonTextField(String text) throws InterruptedException {
+        try {
+            wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            List<WebElement> textareas = driver.findElements(By.tagName("textarea"));
+            if (!textareas.isEmpty()) {
+                wait.until(ExpectedConditions.visibilityOf(textareas.get(0)));
+                textareas.get(0).sendKeys(text);
+                System.out.println("✓ Filled reason text box with: " + text);
+                Thread.sleep(500);
+            }
+        } catch (Exception e) {
+            System.out.println("Error filling reason text field: " + e.getMessage());
+        }
+    }
+
+    // WRAPPER 4: Get current epoch time
+    public long getCurrentEpochTime() {
+        long epochTime = Instant.now().getEpochSecond(); // Current time in seconds
+        System.out.println("✓ Current epoch time: " + epochTime);
+        return epochTime;
+    }
+
+    // WRAPPER 5: Select radio button
+    public void selectRadioButton(String optionText) throws InterruptedException {
+        try {
+            wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            List<WebElement> labels = driver.findElements(By.tagName("label"));
+            for (WebElement label : labels) {
+                if (label.getText().contains(optionText)) {
+                    wait.until(ExpectedConditions.elementToBeClickable(label));
+                    label.click();
+                    System.out.println("✓ Selected option: " + optionText);
+                    Thread.sleep(500);
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Error selecting radio button: " + e.getMessage());
+        }
+    }
+
+    // WRAPPER 6: Select checkbox
+    public void selectCheckbox(String checkboxText) throws InterruptedException {
+        try {
+            wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            List<WebElement> labels = driver.findElements(By.tagName("label"));
+            for (WebElement label : labels) {
+                if (label.getText().trim().equals(checkboxText)) {
+                    wait.until(ExpectedConditions.elementToBeClickable(label));
+                    label.click();
+                    System.out.println("Selected checkbox: " + checkboxText);
+                    Thread.sleep(500);
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Error selecting checkbox: " + e.getMessage());
+        }
+    }
+
+    // WRAPPER 7: Select dropdown option
+    public void selectDropdownOption(String optionText) throws InterruptedException {
+        try {
+            wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            List<WebElement> divs = driver.findElements(By.tagName("div"));
+            for (WebElement div : divs) {
+                if (div.getText().equals(optionText)) {
+                    wait.until(ExpectedConditions.elementToBeClickable(div));
+                    div.click();
+                    System.out.println("Selected dropdown option: " + optionText);
+                    Thread.sleep(500);
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Error selecting dropdown option: " + e.getMessage());
+        }
+    }
+
+    // WRAPPER 8: Calculate date minus N days
+    public String calculateDateMinusDays(int days) {
+        LocalDate today = LocalDate.now();
+        LocalDate pastDate = today.minusDays(days);
+
+        // Format: MM/DD/YYYY (for Google Forms)
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
+        String formattedDate = pastDate.format(formatter);
+
+        System.out.println("Calculated date (7 days ago): " + formattedDate);
+        return formattedDate;
+    }
+
+    // WRAPPER 9: Fill date field
+    public void fillDateField(String date) throws InterruptedException {
+        try {
+            wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            List<WebElement> dateInputs = driver.findElements(By.xpath("//input[@type='date']"));
+            if (!dateInputs.isEmpty()) {
+                wait.until(ExpectedConditions.visibilityOf(dateInputs.get(0)));
+                dateInputs.get(0).sendKeys(date);
+                System.out.println("Filled date field with: " + date);
+                Thread.sleep(500);
+            }
+        } catch (Exception e) {
+            System.out.println("Error filling date field: " + e.getMessage());
+        }
+    }
+
+    // WRAPPER 10: Fill time field
+    public void fillTimeField(String time) throws InterruptedException {
+        try {
+            wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            List<WebElement> timeInputs = driver.findElements(By.xpath("//input[@type='time']"));
+            if (!timeInputs.isEmpty()) {
+                wait.until(ExpectedConditions.visibilityOf(timeInputs.get(0)));
+                timeInputs.get(0).sendKeys(time);
+                System.out.println("Filled time field with: " + time);
+                Thread.sleep(500);
+            }
+        } catch (Exception e) {
+            System.out.println("Error filling time field: " + e.getMessage());
+        }
+    }
+
+    // WRAPPER 11: Click submit button
+    public void clickSubmitButton() throws InterruptedException {
+        try {
+            wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            List<WebElement> buttons = driver.findElements(By.xpath("//button | //span[@role='button']"));
+            for (WebElement button : buttons) {
+                if (button.getText().contains("Submit")) {
+                    wait.until(ExpectedConditions.elementToBeClickable(button));
+                    button.click();
+                    System.out.println("Clicked Submit button");
+                    Thread.sleep(3000);
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Error clicking submit button: " + e.getMessage());
+        }
+    }
+
+    // WRAPPER 12: Get success message
+    public String getSuccessMessage() throws InterruptedException {
+        try {
+            Thread.sleep(2000); // Wait for success message to appear
+
+            List<WebElement> elements = driver.findElements(By.tagName("div"));
+            for (WebElement element : elements) {
+                String text = element.getText();
+                if (text.contains("Your response") || text.contains("received")) {
+                    System.out.println("Found success message!");
+                    return text;
+                }
+            }
+            return "Form submission completed!";
+        } catch (Exception e) {
+            System.out.println("Error getting success message: " + e.getMessage());
+            return "Error retrieving message";
+        }
+    }
 }
