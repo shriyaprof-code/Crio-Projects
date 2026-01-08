@@ -48,7 +48,7 @@ public class TestCases {
             wrappers.fillReasonTextField(reason);
 
             // STEP 4: Select experience
-            wrappers.selectRadioButton("6-10");
+            wrappers.selectRadioButton("6 - 10");
 
             // STEP 5: Select Java, Selenium, and TestNG checkboxes
             wrappers.selectCheckbox("Java");
@@ -62,8 +62,8 @@ public class TestCases {
             String dateSevenDaysAgo = wrappers.calculateDateMinusDays(7);
             wrappers.fillDateField(dateSevenDaysAgo);
 
-            // STEP 8: Fill time 07:30
-            wrappers.fillTimeField("07:30");
+            // STEP 8: Fill time with hour, minute, and AM/PM
+            wrappers.fillTimeField("07", "30", "AM");
 
             // STEP 9: Click Submit button
             wrappers.clickSubmitButton();

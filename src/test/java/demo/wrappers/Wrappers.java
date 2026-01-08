@@ -58,7 +58,7 @@ public class Wrappers {
             if (!textareas.isEmpty()) {
                 wait.until(ExpectedConditions.visibilityOf(textareas.get(0)));
                 textareas.get(0).sendKeys(text);
-                System.out.println("✓ Filled reason text box with: " + text);
+                System.out.println("Filled reason text box with: " + text);
                 Thread.sleep(500);
             }
         } catch (Exception e) {
@@ -69,7 +69,7 @@ public class Wrappers {
     // WRAPPER 4: Get current epoch time
     public long getCurrentEpochTime() {
         long epochTime = Instant.now().getEpochSecond(); // Current time in seconds
-        System.out.println("✓ Current epoch time: " + epochTime);
+        System.out.println("Current epoch time: " + epochTime);
         return epochTime;
     }
 
@@ -77,12 +77,12 @@ public class Wrappers {
     public void selectRadioButton(String optionText) throws InterruptedException {
         try {
             wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-            List<WebElement> labels = driver.findElements(By.tagName("label"));
+            List<WebElement> labels = driver.findElements(By.cssSelector("label[class=\"docssharedWizToggleLabeledContainer ajBQVb\"]")); 
             for (WebElement label : labels) {
-                if (label.getText().contains(optionText)) {
+                if (label.getText().trim().equals(optionText)) {
                     wait.until(ExpectedConditions.elementToBeClickable(label));
                     label.click();
-                    System.out.println("✓ Selected option: " + optionText);
+                    System.out.println("Selected option: " + optionText);
                     Thread.sleep(500);
                     break;
                 }
@@ -115,18 +115,32 @@ public class Wrappers {
     public void selectDropdownOption(String optionText) throws InterruptedException {
         try {
             wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-            List<WebElement> divs = driver.findElements(By.tagName("div"));
-            for (WebElement div : divs) {
-                if (div.getText().equals(optionText)) {
-                    wait.until(ExpectedConditions.elementToBeClickable(div));
-                    div.click();
-                    System.out.println("Selected dropdown option: " + optionText);
+            
+            WebElement dropdownElement = driver.findElement(By.xpath("(//div[@role='presentation'])[4]"));
+            wait.until(ExpectedConditions.elementToBeClickable(dropdownElement));
+            dropdownElement.click();
+            Thread.sleep(500);
+            
+            List<WebElement> optionsList = driver.findElements(By.xpath("//div[@role='option']"));
+            
+            System.out.println("Total dropdown options found: " + optionsList.size());
+            
+            for (int i = 0; i < optionsList.size(); i++) {
+                WebElement option = optionsList.get(i);
+                String currentOptionText = option.getText().trim();
+                System.out.println("Option " + (i + 1) + ": " + currentOptionText);
+                
+                if (currentOptionText.equalsIgnoreCase(optionText)) {
+                    wait.until(ExpectedConditions.elementToBeClickable(option));
+                    option.click();
+                    System.out.println("Successfully selected dropdown option: " + optionText);
                     Thread.sleep(500);
                     break;
                 }
             }
         } catch (Exception e) {
             System.out.println("Error selecting dropdown option: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -159,19 +173,43 @@ public class Wrappers {
         }
     }
 
-    // WRAPPER 10: Fill time field
-    public void fillTimeField(String time) throws InterruptedException {
+    // WRAPPER 10: Fill time field with hours, minutes, and AM/PM selection
+    public void fillTimeField(String hour, String minute, String amPm) throws InterruptedException {
         try {
             wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-            List<WebElement> timeInputs = driver.findElements(By.xpath("//input[@type='time']"));
-            if (!timeInputs.isEmpty()) {
-                wait.until(ExpectedConditions.visibilityOf(timeInputs.get(0)));
-                timeInputs.get(0).sendKeys(time);
-                System.out.println("Filled time field with: " + time);
-                Thread.sleep(500);
+            
+            // Find and fill hour and minute inputs
+            List<WebElement> inputs = driver.findElements(By.xpath("//input[@aria-label]"));
+            for (WebElement input : inputs) {
+                String label = input.getAttribute("aria-label").toLowerCase();
+                if (label.contains("hour")) {
+                    input.clear();
+                    input.sendKeys(hour);
+                    System.out.println("Hour: " + hour);
+                } else if (label.contains("minute")) {
+                    input.clear();
+                    input.sendKeys(minute);
+                    System.out.println("Minute: " + minute);
+                }
+            }
+            
+            // Find and select AM/PM
+            List<WebElement> amPmButtons = driver.findElements(By.xpath("//div[@role='button' and (contains(text(), 'AM') or contains(text(), 'PM'))]"));
+            for (WebElement button : amPmButtons) {
+                button.click();
+                Thread.sleep(300);
+                
+                List<WebElement> options = driver.findElements(By.xpath("//div[@role='option']"));
+                for (WebElement option : options) {
+                    if (option.getText().trim().equalsIgnoreCase(amPm)) {
+                        option.click();
+                        System.out.println("AM/PM: " + amPm);
+                        return;
+                    }
+                }
             }
         } catch (Exception e) {
-            System.out.println("Error filling time field: " + e.getMessage());
+            System.out.println("Error filling time: " + e.getMessage());
         }
     }
 
@@ -179,7 +217,7 @@ public class Wrappers {
     public void clickSubmitButton() throws InterruptedException {
         try {
             wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-            List<WebElement> buttons = driver.findElements(By.xpath("//button | //span[@role='button']"));
+            List<WebElement> buttons = driver.findElements(By.xpath("//span[contains(text(),'Submit')]"));
             for (WebElement button : buttons) {
                 if (button.getText().contains("Submit")) {
                     wait.until(ExpectedConditions.elementToBeClickable(button));
